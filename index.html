@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dados Públicos de Portugal - Dashboard</title>
+    <style>
+        :root {
+            --green: #006600;
+            --red: #FF0000;
+            --yellow: #FCDD09;
+            --bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text: #1a1a2e;
+            --text-light: #555;
+            --border: #e0e0e0;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --radius: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #006600 0%, #004d00 100%);
+            color: white;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.05rem;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .flag-bar {
+            height: 4px;
+            background: linear-gradient(to right, var(--green) 40%, var(--red) 40%);
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            padding: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-top: 3px solid var(--green);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover { transform: translateY(-2px); }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--green);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Filters */
+        .filters {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .filters label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.4rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            background: var(--card-bg);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .filter-btn.active {
+            background: var(--green);
+            border-color: var(--green);
+            color: white;
+        }
+
+        .search-box {
+            margin-left: auto;
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            outline: none;
+            width: 220px;
+            transition: border-color 0.2s;
+        }
+
+        .search-box:focus { border-color: var(--green); }
+
+        /* Category sections */
+        .content {
+            max-width: 1200px;
+            margin: 1.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .category-section {
+            margin-bottom: 2rem;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--green);
+        }
+
+        .category-icon {
+            font-size: 1.4rem;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--green);
+            color: white;
+            border-radius: 8px;
+        }
+
+        .category-header h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .category-count {
+            background: var(--green);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.15rem 0.6rem;
+            border-radius: 10px;
+            margin-left: auto;
+        }
+
+        /* Cards grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.2rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--green);
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .card-title a {
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .card-title a:hover { color: var(--green); }
+
+        .card-info {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.8rem;
+            flex-grow: 1;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 0.2rem 0.7rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-api {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-opendata {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .badge-rss {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .link-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            font-size: 0.78rem;
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 0.15rem 0.5rem;
+            border-radius: 8px;
+            background: #f5f5f5;
+            transition: all 0.2s;
+        }
+
+        .link-icon:hover {
+            background: var(--green);
+            color: white;
+        }
+
+        .link-icon.unavailable {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* Chart section */
+        .charts {
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-card h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .bar-label {
+            width: 110px;
+            font-size: 0.82rem;
+            text-align: right;
+            color: var(--text-light);
+            flex-shrink: 0;
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 24px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding-left: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+            transition: width 0.6s ease;
+        }
+
+        .donut-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .donut-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+
+        /* No results */
+        .no-results {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+            font-size: 1.1rem;
+            display: none;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+
+        .footer a {
+            color: var(--green);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.5rem; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .cards-grid { grid-template-columns: 1fr; }
+            .filters { flex-direction: column; align-items: stretch; }
+            .search-box { margin-left: 0; width: 100%; }
+            .charts { grid-template-columns: 1fr; }
+            .donut-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Dados Publicos de Portugal</h1>
+    <p>Agregador de fontes de dados publicos portugueses</p>
+</div>
+<div class="flag-bar"></div>
+
+<!-- Stats -->
+<div class="stats" id="stats"></div>
+
+<!-- Charts -->
+<div class="charts">
+    <div class="chart-card">
+        <h3>Fontes por Categoria</h3>
+        <div class="bar-chart" id="categoryChart"></div>
+    </div>
+    <div class="chart-card">
+        <h3>Distribuicao por Tipo</h3>
+        <div class="donut-container">
+            <svg id="donutChart" width="160" height="160" viewBox="0 0 160 160"></svg>
+            <div class="donut-legend" id="donutLegend"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filters" id="filters">
+    <label>Filtrar:</label>
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Todos</button>
+    <input type="text" class="search-box" id="searchBox" placeholder="Pesquisar fontes..." oninput="applyFilters()">
+</div>
+
+<!-- Content -->
+<div class="content" id="content"></div>
+<div class="no-results" id="noResults">Nenhum resultado encontrado.</div>
+
+<!-- Footer -->
+<div class="footer">
+    Fonte: <a href="https://github.com/devpt-org/public-api-portugal" target="_blank">devpt-org/public-api-portugal</a>
+</div>
+
+<script>
+const DATA = [
+    // Governo
+    { name: "Dados Gov", url: "https://dados.gov.pt/pt/docapi/", info: "Dados abertos em Portugal", category: "Governo", type: "API", spec: "https://dados.gov.pt/api/1/swagger.json", docs: "https://dados.gov.pt/pt/docapi/" },
+    { name: "GEO PT API", url: "https://github.com/jfoclpf/geoptapi", info: "Dados gratuitos e abertos para Portugal sobre regioes administrativas oficiais", category: "Governo", type: "API", spec: "https://github.com/jfoclpf/geoapi.pt/blob/main/src/public/openapi.yaml", docs: "https://docs.geoapi.pt/" },
+    { name: "INE", url: "https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_api&INST=322751522&xlang=pt", info: "Base de dados de difusao do INE", category: "Governo", type: "API", spec: null, docs: "https://www.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=322762582&att_display=n&att_download=y" },
+    { name: "Lisboa Aberta", url: "http://lisboaaberta.cm-lisboa.pt/index.php/pt/desenvolvedores", info: "Dados abertos de Lisboa", category: "Governo", type: "API", spec: null, docs: null },
+    { name: "NIF", url: "https://www.nif.pt/api/", info: "Validacao programatica de NIF", category: "Governo", type: "API", spec: null, docs: null },
+    { name: "Turismo de Portugal", url: "https://dadosabertos.turismodeportugal.pt/", info: "Dados sobre informacao turistica", category: "Governo", type: "Open Data", spec: null, docs: null },
+    { name: "Cascais Data", url: "https://data.cascais.pt/pt-pt/node/253", info: "Portal de dados abertos de Cascais", category: "Governo", type: "Open Data", spec: null, docs: null },
+    { name: "Dados Abertos de Guimaraes", url: "https://sig.cm-guimaraes.pt/dadosabertos/#one", info: "Portal de dados abertos de Guimaraes", category: "Governo", type: "Open Data", spec: null, docs: null },
+    { name: "PORDATA", url: "https://www.pordata.pt/", info: "Estatisticas sobre Municipios, Portugal e Europa", category: "Governo", type: "Open Data", spec: null, docs: null },
+    { name: "Dados Abertos do Porto", url: "https://opendata.porto.digital/dataset/", info: "Portal de dados abertos do Porto", category: "Governo", type: "Open Data", spec: null, docs: null },
+    { name: "Lisboa GeoDados", url: "https://geodados-cml.hub.arcgis.com/", info: "Plataforma de dados abertos georreferenciados de Lisboa", category: "Governo", type: "Open Data", spec: null, docs: null },
+    { name: "Agueda Aberta", url: "https://ckan.sig.cm-agueda.pt/dataset?_res_format_limit=0", info: "Portal de dados abertos de Agueda", category: "Governo", type: "Open Data", spec: null, docs: null },
+    { name: "JRC Data Catalogue", url: "https://data.jrc.ec.europa.eu/dataset?q=portugal", info: "Catalogo de dados da Uniao Europeia sobre Portugal", category: "Governo", type: "Open Data", spec: null, docs: null },
+    { name: "Faltas no Parlamento", url: "https://labs.tretas.org/attendance/index/", info: "Faltas dos deputados a sessoes plenarias do Parlamento", category: "Governo", type: "Open Data", spec: null, docs: "https://labs.tretas.org/attendance/index/" },
+    { name: "Exames Nacionais", url: "https://github.com/glima93/data_exams_06_18_PT", info: "Dados de exames nacionais entre 2006 e 2018", category: "Governo", type: "Open Data", spec: null, docs: "https://github.com/glima93/data_exams_06_18_PT" },
+    { name: "RNT - Consulta ao Registo", url: "https://registos.turismodeportugal.pt/", info: "Informacao dos empreendimentos e empresas do turismo", category: "Governo", type: "Open Data", spec: null, docs: null },
+    { name: "Portal Base", url: "https://github.com/ajcerejeira/base.gov.pt", info: "Portal de contratos publicos", category: "Governo", type: "Open Data", spec: null, docs: "https://www.base.gov.pt/base4" },
+    { name: "Portal do Clima", url: "http://portaldoclima.pt/pt/", info: "Dados de clima", category: "Governo", type: "Open Data", spec: null, docs: null },
+    { name: "SVN GOV", url: "https://svn.gov.pt/", info: "Codigo fonte da administracao publica", category: "Governo", type: "Open Data", spec: null, docs: null },
+    { name: "fogos.pt", url: "https://fogos.pt", info: "Lista de fogos e estatisticas", category: "Governo", type: "API", spec: null, docs: null },
+
+    // Justica
+    { name: "Dados na Justica", url: "https://dados.justica.gov.pt/dataset", info: "Dados do Ministerio da Justica", category: "Justica", type: "Open Data", spec: null, docs: "https://dados.justica.gov.pt/dataset" },
+
+    // Saude
+    { name: "Vost Covid", url: "https://covid19-api.vost.pt/", info: "Dados DGS COVID-19", category: "Saude", type: "API", spec: "https://covid19-api.vost.pt/swagger.json", docs: null },
+    { name: "Transparencia SNS v1", url: "https://transparencia.sns.gov.pt/api/v1/console/", info: "Versao 1 da API de Dados Abertos do SNS", category: "Saude", type: "API", spec: null, docs: "https://help.opendatasoft.com/apis/ods-search-v1/" },
+    { name: "Transparencia SNS v2", url: "https://transparencia.sns.gov.pt/api/v2/console/", info: "Versao 2 da API de Dados Abertos do SNS", category: "Saude", type: "API", spec: "https://transparencia.sns.gov.pt/api/v2/swagger.json", docs: "https://transparencia.sns.gov.pt/api/v2/console/" },
+
+    // Educacao
+    { name: "FenixEdu IST", url: "https://fenixedu.org/dev/api/", info: "Plataforma FenixEdu do Instituto Superior Tecnico", category: "Educacao", type: "API", spec: null, docs: "https://fenixedu.org/dev/api/" },
+    { name: "Universidade de Aveiro", url: "http://api.web.ua.pt/pt/services/universidade_de_aveiro/biblioteca", info: "Biblioteca da Universidade de Aveiro", category: "Educacao", type: "API", spec: null, docs: "http://api.web.ua.pt/pt/services/universidade_de_aveiro/biblioteca" },
+    { name: "Salarios dos Professores", url: "https://github.com/glima93/teacher_salaries_PT", info: "Dados sobre os salarios dos professores em Portugal", category: "Educacao", type: "Open Data", spec: null, docs: null },
+    { name: "INESCTEC", url: "https://rdm.inesctec.pt/dataset?_res_format_limit=0", info: "Dados produzidos ou usados pelos investigadores do INESCTEC", category: "Educacao", type: "Open Data", spec: null, docs: null },
+    { name: "Biblioteca Nacional de Portugal", url: "https://opendata.bnportugal.gov.pt/oai-pmh.htm", info: "Catalogo bibliografico da Biblioteca Nacional de Portugal", category: "Educacao", type: "Open Data", spec: null, docs: null },
+
+    // Meteorologia
+    { name: "IPMA", url: "https://api.ipma.pt/", info: "Dados meteorologicos e oceanograficos", category: "Meteorologia", type: "API", spec: null, docs: "https://api.ipma.pt/" },
+    { name: "meteoalarm.org", url: "https://metoalarm.org", info: "Alertas meteorologicos para toda a Europa", category: "Meteorologia", type: "API", spec: null, docs: null },
+
+    // Transportes
+    { name: "CP", url: "https://github.com/juliuste/comboios", info: "Cliente em JS para a API da CP", category: "Transportes", type: "API", spec: true, docs: "https://github.com/juliuste/comboios" },
+    { name: "EMEL", url: "https://emel.city-platform.com/opendata/", info: "Dados abertos da EMEL", category: "Transportes", type: "API", spec: "https://emel.city-platform.com/opendata/", docs: null },
+    { name: "Metro de Lisboa", url: "https://api.metrolisboa.pt/store/apis/info?name=EstadoServicoML&version=1.0.1&provider=admin", info: "Conjunto de APIs disponibilizadas pelo ML", category: "Transportes", type: "API", spec: true, docs: true },
+    { name: "TransporLis", url: "https://www.transporlis.pt/Default.aspx?tabid=258&language=pt-PT", info: "Dados abertos dos transportes publicos de Lisboa", category: "Transportes", type: "API", spec: "https://www.transporlis.pt/Webservice_dadosabertos/swagger/", docs: null },
+    { name: "Transportes Urbanos de Braga", url: "https://tub.pt/downloads/", info: "Portal de dados da TUB", category: "Transportes", type: "Open Data", spec: null, docs: null },
+    { name: "Carris Metropolitana", url: "https://www.carrismetropolitana.pt/", info: "Carris Metropolitana Schedules API", category: "Transportes", type: "API", spec: null, docs: "https://github.com/carrismetropolitana/schedules-api" },
+
+    // Media
+    { name: "Observador", url: "https://observador.pt/wp-json/", info: "Dados do Observador", category: "Media", type: "API", spec: null, docs: null },
+    { name: "PT-NEWS-EXTRACTOR", url: "https://github.com/spamz23/PT-NEWS_EXTRACTOR", info: "Noticias de jornais", category: "Media", type: "API", spec: "https://pt-news-extractor.herokuapp.com/#operation/cm_url_search_create", docs: null },
+    { name: "Publico", url: "https://www.publico.pt/api/list/ultimas", info: "Dados do Publico", category: "Media", type: "API", spec: null, docs: null },
+    { name: "Jornal de Noticias", url: "http://feeds.jn.pt/JN-Ultimas", info: "Dados do Jornal de Noticias", category: "Media", type: "RSS", spec: null, docs: null },
+    { name: "ECO", url: "https://eco.sapo.pt/wp-json/eco/v1/items", info: "Dados do ECO", category: "Media", type: "API", spec: null, docs: null },
+    { name: "Diario de Noticias", url: "http://feeds.dn.pt/DN-Ultimas", info: "Dados do Diario de Noticias", category: "Media", type: "RSS", spec: null, docs: null },
+    { name: "O Jogo", url: "http://feeds.ojogo.pt/OJ-Ultimas", info: "Dados d'O Jogo", category: "Media", type: "RSS", spec: null, docs: null },
+    { name: "Dinheiro Vivo", url: "http://feeds.dinheirovivo.pt/DV-Ultimas", info: "Dados do Dinheiro Vivo", category: "Media", type: "RSS", spec: null, docs: null },
+    { name: "TSF", url: "http://feeds.tsf.pt/TSF-Ultimas", info: "Dados da TSF", category: "Media", type: "RSS", spec: null, docs: null },
+    { name: "RTP Noticias", url: "https://www.rtp.pt/noticias/rss/", info: "Dados da RTP Noticias", category: "Media", type: "RSS", spec: null, docs: null },
+    { name: "Renascenca", url: "https://rr.sapo.pt/rss", info: "Dados da Renascenca", category: "Media", type: "RSS", spec: null, docs: null },
+
+    // Banking
+    { name: "SIBS API Market", url: "https://www.sibsapimarket.com/", info: "Diretorio de APIs de Contas, Multibanco, Pagamentos e Informacoes Bancarias", category: "Banking", type: "API", spec: "https://developer.sibsapimarket.com/sandbox/product", docs: "https://developer.sibsapimarket.com/sandbox/product" },
+    { name: "Banco de Portugal", url: "https://bpstat.bportugal.pt/data/docs", info: "Acesso aberto a estatisticas do Banco de Portugal", category: "Banking", type: "API", spec: "https://bpstat.bportugal.pt/data/docs?format=openapi", docs: "https://bpstat.bportugal.pt/data/docs" },
+
+    // Outros
+    { name: "arquivo.pt", url: "https://arquivo.pt/", info: "Acesso a conteudo historico da Web", category: "Outros", type: "Open Data", spec: null, docs: "https://github.com/arquivo/pwa-technologies/wiki/Arquivo.pt-API" },
+    { name: "Central de Dados", url: "http://centraldedados.pt", info: "Repositorio de dados abertos em Portugal", category: "Outros", type: "Open Data", spec: "http://centraldedados.pt/api.json", docs: "http://centraldedados.pt/" },
+    { name: "Feriados Portugueses", url: "http://services.sapo.pt/Metadata/Contract/Holiday?culture=PT", info: "Lista de feriados nacionais, regionais e municipais", category: "Outros", type: "API", spec: null, docs: null },
+    { name: "ArcGis", url: "https://services.arcgis.com/CCZiGSEQbAxxFVh3/ArcGIS/rest/services", info: "Repositorio Arcgis do Estado Portugues", category: "Outros", type: "API", spec: null, docs: null },
+    { name: "itjobs.pt", url: "https://www.itjobs.pt/api/", info: "Anuncios de emprego na area de TI em Portugal", category: "Outros", type: "API", spec: null, docs: "https://www.itjobs.pt/api/docs" }
+];
+
+const CATEGORY_ICONS = {
+    "Governo": "&#127963;",
+    "Justica": "&#9878;",
+    "Saude": "&#9829;",
+    "Educacao": "&#127891;",
+    "Meteorologia": "&#9729;",
+    "Transportes": "&#128652;",
+    "Media": "&#128240;",
+    "Banking": "&#127974;",
+    "Outros": "&#128300;"
+};
+
+const CATEGORY_COLORS = {
+    "Governo": "#006600",
+    "Justica": "#7b1fa2",
+    "Saude": "#c62828",
+    "Educacao": "#1565c0",
+    "Meteorologia": "#00838f",
+    "Transportes": "#ef6c00",
+    "Media": "#4e342e",
+    "Banking": "#283593",
+    "Outros": "#546e7a"
+};
+
+const TYPE_COLORS = {
+    "API": "#2e7d32",
+    "Open Data": "#1565c0",
+    "RSS": "#e65100"
+};
+
+let activeFilter = 'all';
+
+function init() {
+    renderStats();
+    renderCharts();
+    renderFilters();
+    renderContent();
+}
+
+function renderStats() {
+    const total = DATA.length;
+    const apis = DATA.filter(d => d.type === 'API').length;
+    const openData = DATA.filter(d => d.type === 'Open Data').length;
+    const rss = DATA.filter(d => d.type === 'RSS').length;
+    const categories = [...new Set(DATA.map(d => d.category))].length;
+    const withSpec = DATA.filter(d => d.spec).length;
+    const withDocs = DATA.filter(d => d.docs).length;
+
+    const stats = [
+        { number: total, label: "Total Fontes" },
+        { number: apis, label: "APIs" },
+        { number: openData, label: "Open Data" },
+        { number: rss, label: "Feeds RSS" },
+        { number: categories, label: "Categorias" },
+        { number: withDocs, label: "Com Docs" }
+    ];
+
+    document.getElementById('stats').innerHTML = stats.map(s => `
+        <div class="stat-card">
+            <div class="stat-number">${s.number}</div>
+            <div class="stat-label">${s.label}</div>
+        </div>
+    `).join('');
+}
+
+function renderCharts() {
+    // Bar chart - by category
+    const categories = {};
+    DATA.forEach(d => { categories[d.category] = (categories[d.category] || 0) + 1; });
+    const maxCount = Math.max(...Object.values(categories));
+
+    const categoryOrder = ["Governo","Justica","Saude","Educacao","Meteorologia","Transportes","Media","Banking","Outros"];
+
+    document.getElementById('categoryChart').innerHTML = categoryOrder.map(cat => {
+        const count = categories[cat] || 0;
+        const pct = (count / maxCount) * 100;
+        const color = CATEGORY_COLORS[cat];
+        return `
+            <div class="bar-row">
+                <span class="bar-label">${cat}</span>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width:${pct}%;background:${color}">${count}</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    // Donut chart - by type
+    const types = {};
+    DATA.forEach(d => { types[d.type] = (types[d.type] || 0) + 1; });
+    const total = DATA.length;
+
+    const typeEntries = Object.entries(types).sort((a, b) => b[1] - a[1]);
+    const cx = 80, cy = 80, r = 60;
+    let cumAngle = -Math.PI / 2;
+    let paths = '';
+
+    typeEntries.forEach(([type, count]) => {
+        const angle = (count / total) * 2 * Math.PI;
+        const x1 = cx + r * Math.cos(cumAngle);
+        const y1 = cy + r * Math.sin(cumAngle);
+        cumAngle += angle;
+        const x2 = cx + r * Math.cos(cumAngle);
+        const y2 = cy + r * Math.sin(cumAngle);
+        const large = angle > Math.PI ? 1 : 0;
+        paths += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} Z" fill="${TYPE_COLORS[type]}" opacity="0.85"/>`;
+    });
+
+    // Inner circle for donut effect
+    paths += `<circle cx="${cx}" cy="${cy}" r="35" fill="white"/>`;
+    paths += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="18" font-weight="800" fill="#333">${total}</text>`;
+    paths += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="9" fill="#888">fontes</text>`;
+
+    document.getElementById('donutChart').innerHTML = paths;
+
+    document.getElementById('donutLegend').innerHTML = typeEntries.map(([type, count]) => `
+        <div class="legend-item">
+            <div class="legend-color" style="background:${TYPE_COLORS[type]}"></div>
+            <span>${type}: <strong>${count}</strong> (${Math.round(count/total*100)}%)</span>
+        </div>
+    `).join('');
+}
+
+function renderFilters() {
+    const categories = [...new Set(DATA.map(d => d.category))];
+    const types = [...new Set(DATA.map(d => d.type))];
+
+    const container = document.getElementById('filters');
+    const searchBox = document.getElementById('searchBox');
+
+    // Insert category buttons after "Todos"
+    const allBtn = container.querySelector('[data-filter="all"]');
+
+    categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn';
+        btn.dataset.filter = cat;
+        btn.textContent = cat;
+        btn.onclick = () => setFilter(cat, btn);
+        container.insertBefore(btn, searchBox);
+    });
+
+    // Add type filters
+    const sep = document.createElement('span');
+    sep.textContent = ' | ';
+    sep.style.color = '#ccc';
+    container.insertBefore(sep, searchBox);
+
+    types.forEach(type => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn';
+        btn.dataset.filter = 'type:' + type;
+        btn.textContent = type;
+        btn.onclick = () => setFilter('type:' + type, btn);
+        container.insertBefore(btn, searchBox);
+    });
+}
+
+function setFilter(filter, btn) {
+    activeFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+}
+
+function applyFilters() {
+    const search = document.getElementById('searchBox').value.toLowerCase();
+    const categoryOrder = ["Governo","Justica","Saude","Educacao","Meteorologia","Transportes","Media","Banking","Outros"];
+
+    let filtered = DATA;
+
+    if (activeFilter !== 'all') {
+        if (activeFilter.startsWith('type:')) {
+            const type = activeFilter.replace('type:', '');
+            filtered = filtered.filter(d => d.type === type);
+        } else {
+            filtered = filtered.filter(d => d.category === activeFilter);
+        }
+    }
+
+    if (search) {
+        filtered = filtered.filter(d =>
+            d.name.toLowerCase().includes(search) ||
+            d.info.toLowerCase().includes(search) ||
+            d.category.toLowerCase().includes(search) ||
+            d.type.toLowerCase().includes(search)
+        );
+    }
+
+    const grouped = {};
+    filtered.forEach(d => {
+        if (!grouped[d.category]) grouped[d.category] = [];
+        grouped[d.category].push(d);
+    });
+
+    const content = document.getElementById('content');
+    const noResults = document.getElementById('noResults');
+
+    if (filtered.length === 0) {
+        content.innerHTML = '';
+        noResults.style.display = 'block';
+        return;
+    }
+
+    noResults.style.display = 'none';
+
+    content.innerHTML = categoryOrder.filter(cat => grouped[cat]).map(cat => {
+        const items = grouped[cat];
+        const icon = CATEGORY_ICONS[cat];
+
+        return `
+            <div class="category-section">
+                <div class="category-header">
+                    <div class="category-icon">${icon}</div>
+                    <h2>${cat}</h2>
+                    <span class="category-count">${items.length}</span>
+                </div>
+                <div class="cards-grid">
+                    ${items.map(item => {
+                        const badgeClass = item.type === 'API' ? 'badge-api' : item.type === 'RSS' ? 'badge-rss' : 'badge-opendata';
+                        const specLink = item.spec
+                            ? `<a class="link-icon" href="${typeof item.spec === 'string' ? item.spec : '#'}" target="_blank">Spec</a>`
+                            : `<span class="link-icon unavailable">Spec</span>`;
+                        const docsLink = item.docs
+                            ? `<a class="link-icon" href="${typeof item.docs === 'string' ? item.docs : '#'}" target="_blank">Docs</a>`
+                            : `<span class="link-icon unavailable">Docs</span>`;
+
+                        return `
+                            <div class="card">
+                                <div class="card-title"><a href="${item.url}" target="_blank">${item.name}</a></div>
+                                <div class="card-info">${item.info}</div>
+                                <div class="card-footer">
+                                    <span class="badge ${badgeClass}">${item.type}</span>
+                                    ${specLink}
+                                    ${docsLink}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Initialize
+init();
+applyFilters();
+</script>
+
+</body>
+</html>
